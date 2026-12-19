@@ -19,6 +19,8 @@ Open `index.html` in any browser (or the GitHub Pages URL above).
 
 Upload a **.txt** or **.docx** file on the start screen. One file becomes one set, and you can give the set a custom name. Your sets are saved in the browser (localStorage) on that device.
 
+Try it with [`demo-words.txt`](demo-words.txt) (5 words) included in this repo.
+
 **Format:** entries separated by commas or new lines, each one `word = meaning`:
 
 ```

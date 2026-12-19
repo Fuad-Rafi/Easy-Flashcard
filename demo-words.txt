@@ -1,0 +1,3 @@
+der garten = garden, das auto = car
+die wohnung = apartment / flat
+gehen = to go, schnell = fast
