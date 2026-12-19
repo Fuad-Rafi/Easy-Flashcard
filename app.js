@@ -470,6 +470,7 @@
     }
     flipped = true;
     answerEl.disabled = true;
+    answerEl.blur();
 
     var ok = isCorrect(given, current);
     if (ok) {
@@ -491,7 +492,7 @@
 
     cardEl.classList.add("flipped");
     nextBtn.textContent = queue.length === 0 && ok ? "Finish →" : "Next →";
-    setTimeout(function () { nextBtn.focus(); }, 420);
+    setTimeout(function () { nextBtn.focus(); }, 240);
   }
 
   function finish() {

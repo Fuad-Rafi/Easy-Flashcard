@@ -29,6 +29,16 @@ body {
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
+/* better touch behaviour on phones/tablets */
+button, label, input { touch-action: manipulation; }
+button, label { -webkit-tap-highlight-color: transparent; }
+button { font-family: inherit; }
+
+/* never let long words break the layout on small screens */
+.prompt, #answer, .line, #correct-answer, #your-answer, #prompt-small, #badge,
+#done-list .de, #done-list .en, .my-set-btn .set-name, #file-name, .upload-info,
+.example, .set-name, .upload-actions, .finish-box { overflow-wrap: anywhere; word-break: break-word; }
+
 /* header */
 header {
   display: flex;
@@ -84,16 +94,16 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
 .layout { display: flex; gap: 24px; align-items: flex-start; }
 .card-wrap { flex: 1 1 auto; min-width: 0; }
 
+/* Card: both faces are stacked in the same grid cell, so the card automatically
+   grows to fit its content (nothing gets cut off on phones) and no fragile 3D
+   transforms are needed. Flipping = cross-fade between front and back. */
 .card {
-  position: relative;
-  height: 320px;
-  perspective: 1200px;
+  display: grid;
+  width: 100%;
+  min-height: 300px;
 }
 .card .face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+  grid-area: 1 / 1;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -105,10 +115,13 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
   justify-content: center;
   gap: 14px;
   text-align: center;
+  min-width: 0;
+  transition: opacity .22s ease, transform .22s ease, visibility .22s;
 }
-.card { transform-style: preserve-3d; transition: transform .4s ease; }
-.card.flipped { transform: rotateY(180deg); }
-.card .back { transform: rotateY(180deg); }
+.card .front { opacity: 1; visibility: visible; transform: none; }
+.card .back { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.97); }
+.card.flipped .front { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.97); }
+.card.flipped .back { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
 
 .badge {
   font-size: 12px;
@@ -128,6 +141,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
 
 #answer {
   width: min(100%, 380px);
+  min-width: 0;
   font-size: 22px;
   padding: 10px 14px;
   border: 2px solid var(--line);
@@ -165,7 +179,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
 .verdict { font-size: 26px; font-weight: 800; }
 .verdict.ok { color: var(--ok); }
 .verdict.bad { color: var(--bad); }
-.line { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: center; font-size: 20px; }
+.line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; justify-content: center; font-size: 20px; max-width: 100%; }
 .line .label { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); min-width: 70px; text-align: right; }
 #your-answer { font-weight: 600; }
 #your-answer.wrong { text-decoration: line-through; color: var(--bad); }
@@ -199,6 +213,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
 #done-list li {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 10px;
   padding: 6px 9px;
   margin-bottom: 5px;
@@ -206,10 +221,10 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
   background: var(--ok-bg);
   font-size: 14px;
 }
-#done-list .de { font-weight: 700; }
-#done-list .en { color: var(--muted); text-align: right; }
+#done-list .de { font-weight: 700; min-width: 0; }
+#done-list .en { color: var(--muted); text-align: right; min-width: 0; }
 
-.under-card { margin-top: 14px; display: flex; gap: 28px; justify-content: center; }
+.under-card { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: center; }
 .under-card .link-btn { margin: 0; }
 
 /* finish */
@@ -289,19 +304,38 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
   font-size: 14px;
   color: var(--navy);
 }
+/* The real file input covers the whole button (opacity 0), so tapping it opens
+   the phone's file picker reliably on iOS Safari and Android Chrome. */
 .file-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-block;
   background: var(--blue);
   color: #fff;
   border-radius: 9px;
-  padding: 9px 18px;
+  padding: 11px 18px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  text-align: center;
+  max-width: 100%;
 }
 .file-btn:hover { background: var(--navy); }
-.file-btn input { display: none; }
-#file-name { margin-left: 10px; }
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#file-name { display: inline-block; margin-left: 10px; vertical-align: middle; max-width: 100%; }
 .error {
   margin-top: 10px;
   padding: 8px 12px;
@@ -336,12 +370,50 @@ main { max-width: 1060px; margin: 0 auto; padding: 24px 18px 40px; }
 .upload-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .upload-actions .link-btn { margin: 0; }
 
+/* ---------- tablet portrait & phones (<= 820px) ---------- */
 @media (max-width: 820px) {
-  .layout { flex-direction: column; }
-  .pile { flex: 1 1 auto; width: 100%; max-height: 260px; }
-  .card { height: 340px; }
+  /* column layout: stretch children so the card is full width (was collapsing to 0) */
+  .layout { flex-direction: column; align-items: stretch; gap: 18px; }
+  .card-wrap { flex: none; width: 100%; }
+  .pile { flex: none; width: 100%; max-height: 260px; }
+  .card { min-height: 280px; }
   .prompt { font-size: 32px; }
   main { padding: 16px 12px 34px; }
   .my-set-btn { flex-direction: column; gap: 2px; }
-  .example { font-size: 12.5px; word-break: break-word; }
+  .example { font-size: 12.5px; }
+  .set-btn { padding: 20px 16px; }
+}
+
+/* ---------- phones (<= 600px) ---------- */
+@media (max-width: 600px) {
+  header { padding: 12px 14px; }
+  header h1 { font-size: 18px; }
+  #stats { flex: 1 1 100%; font-size: 12.5px; }
+  main { padding: 14px 12px 30px; }
+  .lead { font-size: 15px; margin: 10px 0 16px; }
+  .set-buttons { gap: 12px; }
+  .set-btn { max-width: none; }
+  .card .face { padding: 20px 16px; gap: 12px; }
+  .prompt { font-size: 27px; }
+  .badge { font-size: 11px; letter-spacing: .4px; }
+  #answer { font-size: 20px; padding: 10px 12px; }
+  .verdict { font-size: 23px; }
+  .line { font-size: 18px; gap: 4px 8px; }
+  .line .label { min-width: 60px; font-size: 11px; }
+  #correct-answer { font-size: 21px; }
+  .primary-btn, .secondary-btn { padding: 11px 22px; font-size: 15.5px; }
+  .my-sets h2, .upload-box h2 { font-size: 17px; }
+  .upload-box { padding: 14px 12px 14px; }
+  .name-row input { flex: 1 1 100%; max-width: none; width: 100%; }
+  .finish-box { padding: 26px 16px; margin: 20px auto; }
+}
+
+/* ---------- very small phones (<= 360px) ---------- */
+@media (max-width: 360px) {
+  .prompt { font-size: 24px; }
+  .card .face { padding: 18px 12px; gap: 10px; }
+  .line { font-size: 16.5px; }
+  #correct-answer { font-size: 19px; }
+  .set-name { font-size: 23px; }
+  .del-btn { width: 36px; }
 }
