@@ -1,5 +1,7 @@
 # German Flashcards
 
+**Live app:** https://fuad-rafi.github.io/German-easy-flashcard-automatic/
+
 A very simple, fast flashcard app for learning German vocabulary. Plain HTML + CSS + JavaScript, no libraries, no build step.
 
 ## Use it
