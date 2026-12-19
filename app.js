@@ -1,8 +1,8 @@
-// German Flashcards - simple logic (no libraries)
-// Built-in: 172 words shuffled and split into 2 sets of 86.
-// Custom: upload a .txt or .docx file (German = English, separated by commas / new lines)
+// Easy Flashcard - simple logic (no libraries)
+// Built-in: 172 German words shuffled and split into 2 sets of 86.
+// Custom: upload a .txt or .docx file (word = meaning, separated by commas / new lines)
 //         -> one file becomes one named set, saved in this browser.
-// Rules: English shown -> type German (with der/die/das for nouns) -> flip & auto-check.
+// Rules: meaning shown -> type the answer (with der/die/das for nouns) -> flip & auto-check.
 // Correct: card goes to the "Learned" pile and never repeats (until restart).
 // Wrong: card goes back into the deck at a random spot within the next 20 cards.
 
@@ -80,7 +80,7 @@
     if (card.type === "noun") return "Noun · type with der / die / das";
     if (card.type === "verb") return "Verb · infinitive";
     if (card.type === "adj") return "Adjective";
-    return "Word · type the German";
+    return "Word · type the answer";
   }
   function badgeClass(card) {
     if (card.type === "adj") return "badge adj";
