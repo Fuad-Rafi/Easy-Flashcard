@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>German Flashcards</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>German Flashcards</h1>
+  <div id="stats"></div>
+</header>
+
+<main>
+
+  <!-- START: built-in sets + my own sets + upload -->
+  <section id="start-screen" class="screen">
+    <p class="lead">All <strong>172</strong> words (nouns &middot; verbs &middot; adjectives) are shuffled together and split into <strong>2 sets of 86</strong>.</p>
+    <div class="set-buttons">
+      <button id="set1" class="set-btn"><span class="set-name">Set 1</span><span class="set-count"></span><span class="set-mix"></span></button>
+      <button id="set2" class="set-btn"><span class="set-name">Set 2</span><span class="set-count"></span><span class="set-mix"></span></button>
+    </div>
+    <button id="reshuffle" class="link-btn">&#8635; Reshuffle into 2 new sets</button>
+
+    <hr class="sep">
+
+    <div class="my-sets">
+      <h2>My own sets</h2>
+      <p id="my-empty" class="muted small">No sets of your own yet. Upload a file below to make one.</p>
+      <div id="my-sets-list" class="my-sets-list"></div>
+    </div>
+
+    <div class="upload-box">
+      <h2>+ Add your own list</h2>
+      <p class="muted small">Upload a <strong>.txt</strong> or <strong>.docx</strong> file &mdash; one file becomes one set.<br>
+      Write one entry per item, separated by <strong>commas</strong> or <strong>new lines</strong>:</p>
+      <p class="example">der Garten = garden, das Auto = car</p>
+      <label class="file-btn">Choose file (.txt / .docx)
+        <input id="file-input" type="file" accept=".txt,.docx,text/plain">
+      </label>
+      <span id="file-name" class="muted small"></span>
+
+      <div id="upload-error" class="error hidden"></div>
+
+      <div id="upload-preview" class="upload-preview hidden">
+        <div id="upload-info" class="upload-info"></div>
+        <div class="name-row">
+          <label for="set-name">Set name</label>
+          <input id="set-name" type="text" maxlength="40" placeholder="My words">
+        </div>
+        <div class="upload-actions">
+          <button id="save-set" class="primary-btn">Save set</button>
+          <button id="cancel-upload" class="link-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDY -->
+  <section id="study" class="screen hidden">
+    <div class="layout">
+
+      <div class="card-wrap">
+        <div id="card" class="card">
+          <div class="face front">
+            <div id="badge" class="badge"></div>
+            <div id="prompt" class="prompt"></div>
+            <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the German&hellip;">
+            <button id="check-btn" class="primary-btn">Flip &amp; Check</button>
+            <div class="hint">Press Enter &crarr;</div>
+          </div>
+          <div class="face back">
+            <div id="verdict" class="verdict"></div>
+            <div class="line"><span class="label">You wrote</span><span id="your-answer"></span></div>
+            <div class="line"><span class="label">Correct</span><span id="correct-answer"></span></div>
+            <div id="prompt-small" class="muted"></div>
+            <button id="next-btn" class="primary-btn">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="pile">
+        <div class="pile-head">
+          <h2>Learned</h2>
+          <span id="done-count">0</span>
+        </div>
+        <ol id="done-list"></ol>
+        <p id="pile-empty" class="muted small">Cards you answer correctly land here. They will not repeat.</p>
+      </aside>
+
+    </div>
+    <div class="under-card">
+      <button id="restart-set" class="link-btn">&#8635; Restart this set</button>
+      <button id="back-to-sets" class="link-btn">&larr; Choose set</button>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="finish-screen" class="screen hidden">
+    <div class="finish-box">
+      <div class="trophy">&#127881;</div>
+      <h2 id="finish-title">Set complete!</h2>
+      <p id="finish-text"></p>
+      <div class="finish-buttons">
+        <button id="finish-restart" class="primary-btn">Restart this set</button>
+        <button id="finish-sets" class="secondary-btn">Choose set</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
