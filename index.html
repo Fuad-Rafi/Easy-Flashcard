@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Easy Flashcard</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -18,6 +18,13 @@
   <!-- START: built-in sets + my own sets + upload -->
   <section id="start-screen" class="screen">
     <p class="lead">All <strong>172</strong> words (nouns &middot; verbs &middot; adjectives) are shuffled together and split into <strong>2 sets of 86</strong>.</p>
+
+    <div class="mode-toggle" role="group" aria-label="Study mode">
+      <button type="button" class="mode-btn" id="mode-write" data-mode="write">&#9997;&#65039; Write</button>
+      <button type="button" class="mode-btn" id="mode-read" data-mode="read">&#128065; Read</button>
+    </div>
+    <p id="mode-hint" class="mode-hint muted small"></p>
+
     <div class="set-buttons">
       <button id="set1" class="set-btn"><span class="set-name">Set 1</span><span class="set-count"></span><span class="set-mix"></span></button>
       <button id="set2" class="set-btn"><span class="set-name">Set 2</span><span class="set-count"></span><span class="set-mix"></span></button>
@@ -69,13 +76,17 @@
             <div id="prompt" class="prompt"></div>
             <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the answer&hellip;">
             <button id="check-btn" class="primary-btn">Flip &amp; Check</button>
-            <div class="hint">Press Enter &crarr;</div>
+            <div id="front-hint" class="hint">Press Enter &crarr;</div>
           </div>
           <div class="face back">
             <div id="verdict" class="verdict"></div>
-            <div class="line"><span class="label">You wrote</span><span id="your-answer"></span></div>
-            <div class="line"><span class="label">Correct</span><span id="correct-answer"></span></div>
+            <div class="line" id="your-line"><span class="label">You wrote</span><span id="your-answer"></span></div>
+            <div class="line"><span class="label" id="correct-label">Correct</span><span id="correct-answer"></span></div>
             <div id="prompt-small" class="muted"></div>
+            <div id="rate-btns" class="rate-btns hidden">
+              <button type="button" id="rate-right" class="rate-btn right">&#10003; I got it right</button>
+              <button type="button" id="rate-wrong" class="rate-btn wrong">&#10007; I got it wrong</button>
+            </div>
             <button id="next-btn" class="primary-btn">Next &rarr;</button>
           </div>
         </div>
@@ -112,7 +123,7 @@
 
 </main>
 
-<script src="words.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="words.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

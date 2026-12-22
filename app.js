@@ -12,6 +12,7 @@
   var SET_COUNT = 2;
   var REINSERT_WINDOW = 20; // wrong card returns within the next 20 cards
   var STORAGE_KEY = "germanFlashcards.customSets.v1";
+  var MODE_KEY = "easyFlashcard.mode.v1"; // "write" = type & auto-check, "read" = tap & rate yourself
 
   // ---------- elements ----------
   var $ = function (id) { return document.getElementById(id); };
@@ -31,6 +32,10 @@
   var fileInput = $("file-input"), fileNameEl = $("file-name");
   var uploadError = $("upload-error"), uploadPreview = $("upload-preview"), uploadInfo = $("upload-info");
   var setNameInput = $("set-name"), saveSetBtn = $("save-set"), cancelUploadBtn = $("cancel-upload");
+  // study mode (write / read)
+  var modeBtns = [$("mode-write"), $("mode-read")], modeHint = $("mode-hint");
+  var frontHint = $("front-hint"), yourLine = $("your-line"), correctLabel = $("correct-label");
+  var rateBtns = $("rate-btns"), rateRight = $("rate-right"), rateWrong = $("rate-wrong");
 
   // ---------- state ----------
   var builtinSets = [];   // [ [86 cards], [86 cards] ]
@@ -44,6 +49,7 @@
   var currentName = "";
   var pendingCards = null; // parsed cards waiting to be saved
   var pendingDefaultName = "";
+  var mode = "write";     // "write" (type + auto-check) or "read" (tap to reveal + rate yourself)
 
   // ---------- helpers ----------
   function shuffle(arr) {
@@ -134,6 +140,28 @@
     if (c.adj) parts.push(c.adj + (c.adj === 1 ? " adjective" : " adjectives"));
     if (c.word) parts.push(c.word + (c.word === 1 ? " word" : " words"));
     return parts.join(" · ");
+  }
+
+  // ---------- study mode (Write / Read) ----------
+  function loadMode() {
+    try {
+      var m = localStorage.getItem(MODE_KEY);
+      if (m === "read" || m === "write") mode = m;
+    } catch (e) { /* ignore */ }
+  }
+  function applyMode() {
+    modeBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-mode") === mode); });
+    if (mode === "read") {
+      modeHint.textContent = "Read mode: tap the card to see the answer, then mark yourself right or wrong.";
+    } else {
+      modeHint.textContent = "Write mode: type the answer, then flip — it is checked automatically.";
+    }
+    cardEl.classList.toggle("read-mode", mode === "read");
+  }
+  function setMode(m) {
+    mode = (m === "read") ? "read" : "write";
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* ignore */ }
+    applyMode();
   }
 
   // ---------- built-in sets ----------
@@ -418,6 +446,8 @@
     current = queue.shift();
     flipped = false;
     cardEl.classList.remove("flipped");
+    var read = (mode === "read");
+    cardEl.classList.toggle("read-mode", read);
 
     badgeEl.textContent = typeLabel(current);
     badgeEl.className = badgeClass(current);
@@ -429,10 +459,37 @@
     yourEl.className = "";
     correctEl.textContent = "";
     verdictEl.textContent = "";
+    // Read mode: no typing, no auto-check - tap the card to reveal, then rate yourself
+    frontHint.textContent = read ? "Tap the card to see the answer" : "Press Enter ↵";
+    verdictEl.classList.toggle("hidden", read);
+    yourLine.classList.toggle("hidden", read);
+    correctLabel.textContent = read ? "Answer" : "Correct";
+    rateBtns.classList.toggle("hidden", !read);
+    nextBtn.classList.toggle("hidden", read);
     updateStats();
 
-    // focus after the flip-back starts (tiny delay feels smoother)
-    setTimeout(function () { answerEl.focus(); }, 50);
+    // write mode: focus the input after the flip-back starts (tiny delay feels smoother)
+    if (!read) setTimeout(function () { answerEl.focus(); }, 50);
+    else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+
+  // ---------- Read mode: tap card -> reveal answer -> self rate ----------
+  function revealRead() {
+    if (mode !== "read" || flipped || !current) return;
+    flipped = true;
+    answerEl.blur();
+    showCorrect(current);
+    promptSmallEl.textContent = current.en + "  =  " + (current.alt && current.alt.length ? current.alt.join(" / ") : current.de);
+    cardEl.classList.add("flipped");
+    setTimeout(function () { try { rateRight.focus({ preventScroll: true }); } catch (e) { rateRight.focus(); } }, 240);
+  }
+
+  function rate(ok) {
+    if (mode !== "read" || !flipped || !current) return;
+    var card = current;
+    if (ok) addToPile(card);
+    else reinsert(card);
+    nextCard();
   }
 
   function addToPile(card) {
@@ -462,7 +519,7 @@
   }
 
   function check() {
-    if (flipped || !current) return;
+    if (mode !== "write" || flipped || !current) return;
     var given = answerEl.value.trim();
     if (!given) {
       answerEl.focus();
@@ -516,7 +573,18 @@
   });
   reshuffleBtn.addEventListener("click", function () { makeBuiltinSets(); });
   checkBtn.addEventListener("click", check);
-  nextBtn.addEventListener("click", function () { if (flipped) nextCard(); });
+  nextBtn.addEventListener("click", function () { if (flipped && mode === "write") nextCard(); });
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () { setMode(btn.getAttribute("data-mode")); });
+  });
+  // Read mode: tapping the card flips it
+  cardEl.addEventListener("click", function (e) {
+    if (mode !== "read" || flipped) return;
+    if (e.target && e.target.closest && e.target.closest("button, input")) return;
+    revealRead();
+  });
+  rateRight.addEventListener("click", function () { rate(true); });
+  rateWrong.addEventListener("click", function () { rate(false); });
   restartSetBtn.addEventListener("click", function () { startSet(currentCards, currentName); });
   backToSetsBtn.addEventListener("click", function () {
     hideUploadError();
@@ -531,8 +599,19 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter") return;
     if (studyScreen.classList.contains("hidden")) return;
+    var k = e.key;
+    if (mode === "read") {
+      if (!flipped) {
+        if (k === "Enter" || k === " ") { e.preventDefault(); revealRead(); }
+      } else if (k === "1") {
+        e.preventDefault(); rate(true);
+      } else if (k === "2") {
+        e.preventDefault(); rate(false);
+      }
+      return;
+    }
+    if (k !== "Enter") return;
     e.preventDefault();
     if (!flipped) check();
     else nextCard();
@@ -540,6 +619,8 @@
 
   // ---------- go ----------
   loadCustomSets();
+  loadMode();
+  applyMode();
   makeBuiltinSets();
   renderCustomSets();
   showScreen(startScreen);

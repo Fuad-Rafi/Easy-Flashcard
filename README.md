@@ -9,11 +9,21 @@ A very simple, fast flashcard app for learning vocabulary. Plain HTML + CSS + Ja
 Open `index.html` in any browser (or the GitHub Pages URL above).
 
 - **Built-in deck (German A1):** 172 words from *Learn German with KKS* – Basic Lessons 08–10 (nouns with der/die/das, verbs, adjectives). They are shuffled and split into **2 sets of 86**.
-- **Show card:** the meaning (English) appears. Type the answer (for German nouns: with `der` / `die` / `das`) and press **Enter**.
-- **Flip & auto-check:** the card flips and shows if your answer was correct, plus the right answer (German articles colour-coded: der = blue, die = red, das = green).
-- **Correct:** the card goes to the *Learned* pile on the right and does not come back this session.
+
+### Two study modes (toggle on the start screen, remembered on your device)
+
+**✍️ Write mode (default)**
+- The meaning (English) appears. Type the answer (for German nouns: with `der` / `die` / `das`) and press **Enter**.
+- The card flips and shows if your answer was correct, plus the right answer (German articles colour-coded: der = blue, die = red, das = green).
+- Check is forgiving: upper/lower case, extra spaces, `ae/oe/ue/ss` (and `a/o/u`) for `ä/ö/ü/ß` are accepted. For the "notebook" card both `das Heft` and `das Notizbuch` are accepted.
+
+**👁 Read mode (no typing, self-check)**
+- The meaning (English) appears — no text box. **Tap the card** to flip it and see the answer.
+- Then mark yourself: **✓ I got it right** or **✗ I got it wrong** (keyboard: Enter/Space = flip, `1` = right, `2` = wrong).
+
+**Same rules in both modes**
+- **Right:** the card goes to the *Learned* pile on the right and does not come back this session.
 - **Wrong:** the card goes back into the deck at a random position within the next 20 cards.
-- **Check is forgiving:** upper/lower case, extra spaces, `ae/oe/ue/ss` (and `a/o/u`) for `ä/ö/ü/ß` are accepted. For the "notebook" card both `das Heft` and `das Notizbuch` are accepted.
 
 ## Add your own words (any language)
 
